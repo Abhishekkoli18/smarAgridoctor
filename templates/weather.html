@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartAgriDoctor - Weather Dashboard</title>
+  <link rel="icon" href="https://img.icons8.com/emoji/48/000000/leaf-fluttering-in-wind-emoji.png" type="image/png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #000;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #fff;
+      color: #111;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.4rem;
+      font-weight: bold;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: auto;
+      padding: 2rem;
+    }
+
+    input[type="text"], button {
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input[type="text"] {
+      width: 65%;
+      border: 1px solid #aaa;
+      margin-right: 8px;
+    }
+
+    button {
+      background-color: #111;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .section {
+      margin-top: 2rem;
+    }
+
+    .info-box, .forecast-box {
+      background: #f9f9f9;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .advice {
+      background: #eafde9;
+      padding: 1rem;
+      border-left: 5px solid #28a745;
+      font-weight: 500;
+    }
+
+    canvas {
+      margin-top: 2rem;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>🌤️ SmartAgriDoctor - Weather Dashboard & Farming Advisory</header>
+  <div class="container">
+    <div>
+      <input type="text" id="cityInput" placeholder="Enter city or district..." />
+      <button onclick="getWeather()">Get Weather</button>
+    </div>
+
+    <div id="weatherInfo" class="section info-box"></div>
+    <div id="farmingAdvice" class="section advice"></div>
+    <div class="section forecast-box">
+      <h3>📅 5-Day Forecast</h3>
+      <div id="forecastCards" style="display:flex;gap:1rem;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="charts section">
+      <canvas id="tempChart"></canvas>
+      <canvas id="humidityChart"></canvas>
+      <canvas id="windChart"></canvas>
+      <canvas id="rainChart"></canvas>
+    </div>
+  </div>
+
+<script>
+const apiKey = "3047676672178a7932f783cc8c0ed109";
+
+async function getWeather() {
+  const city = document.getElementById('cityInput').value.trim();
+  if (!city) return alert("Please enter a city");
+
+  try {
+    const currentRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
+    const currentData = await currentRes.json();
+
+    if (currentData.cod !== 200) throw new Error(currentData.message);
+
+    const forecastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`);
+    const forecastData = await forecastRes.json();
+
+    const { name, main, weather, wind, sys, visibility } = currentData;
+    const icon = weather[0].icon;
+    const desc = weather[0].description;
+    const sunrise = new Date(sys.sunrise * 1000).toLocaleTimeString();
+    const sunset = new Date(sys.sunset * 1000).toLocaleTimeString();
+
+    document.getElementById("weatherInfo").innerHTML = `
+      <h3>${name}</h3>
+      <p>🌡️ Temp: ${main.temp}°C &nbsp; 💧 Humidity: ${main.humidity}% &nbsp; 💨 Wind: ${wind.speed} m/s</p>
+      <p>Condition: ${desc} | Visibility: ${(visibility / 1000).toFixed(1)} km</p>
+      <p>🌅 Sunrise: ${sunrise} | 🌇 Sunset: ${sunset}</p>
+    `;
+
+    document.getElementById("farmingAdvice").innerText = getFarmingAdvice(main.temp, main.humidity, weather[0].main);
+
+    renderForecast(forecastData.list);
+    renderCharts(forecastData.list);
+
+  } catch (err) {
+    alert("City not found. Try a major city or district.");
+    console.error(err);
+  }
+}
+
+function getFarmingAdvice(temp, humidity, condition) {
+  if (condition.includes("Rain")) return "🌧️ Rain likely. Avoid spraying today and ensure drainage.";
+  if (temp > 35) return "🔥 High temp. Water crops early morning or evening.";
+  if (temp < 15) return "❄️ Cold warning. Use mulch to protect crops.";
+  if (humidity > 80) return "💦 High humidity can cause fungal issues. Ensure crop spacing.";
+  return "✅ Weather is suitable for sowing and field work.";
+}
+
+function renderForecast(list) {
+  const forecastDiv = document.getElementById("forecastCards");
+  forecastDiv.innerHTML = "";
+  const daily = {};
+
+  list.forEach(item => {
+    const date = item.dt_txt.split(" ")[0];
+    if (!daily[date]) daily[date] = item;
+  });
+
+  const dates = Object.keys(daily).slice(0, 5);
+  dates.forEach(date => {
+    const d = daily[date];
+    forecastDiv.innerHTML += `
+      <div class="info-box" style="flex:1;">
+        <strong>${new Date(date).toLocaleDateString()}</strong>
+        <p><img src="https://openweathermap.org/img/wn/${d.weather[0].icon}.png"/></p>
+        <p>${d.weather[0].main}</p>
+        <p>${d.main.temp}°C</p>
+      </div>
+    `;
+  });
+}
+
+function renderCharts(data) {
+  const labels = [], temps = [], hums = [], winds = [], rains = [];
+  const daily = {};
+
+  data.forEach(item => {
+    const date = item.dt_txt.split(" ")[0];
+    if (!daily[date]) daily[date] = item;
+  });
+
+  const days = Object.keys(daily).slice(0, 5);
+  days.forEach(date => {
+    const item = daily[date];
+    labels.push(new Date(date).toLocaleDateString());
+    temps.push(item.main.temp);
+    hums.push(item.main.humidity);
+    winds.push(item.wind.speed);
+    rains.push(item.pop * 100);
+  });
+
+  const opts = (label, color, data) => ({
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data,
+        borderColor: color,
+        fill: false
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: true } } }
+  });
+
+  new Chart(document.getElementById('tempChart'), opts("Temperature (°C)", "#f39c12", temps));
+  new Chart(document.getElementById('humidityChart'), opts("Humidity (%)", "#3498db", hums));
+  new Chart(document.getElementById('windChart'), opts("Wind Speed (m/s)", "#2ecc71", winds));
+  new Chart(document.getElementById('rainChart'), opts("Rain Probability (%)", "#9b59b6", rains));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pesticide Store - SmartAgriDoctor</title>
+  <link rel="icon" href="https://img.icons8.com/emoji/48/000000/leaf-fluttering-in-wind-emoji.png" type="image/png">
+
+  <!-- Fonts and Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #f5f2f2;
+      color: #020202;
+    }
+
+    header {
+      text-align: center;
+      background-color: #fdfdfd;
+      padding: 1.5rem 1rem;
+      font-size: 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .search-box {
+      max-width: 400px;
+      margin: 0 auto 2rem;
+      text-align: center;
+    }
+
+    .search-box input {
+      padding: 0.6rem;
+      width: 100%;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #f4f2f2;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(242, 240, 240, 0.05);
+      transition: transform 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card h3 {
+      margin: 0 0 0.5rem;
+      color: #050505;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      margin: 0.3rem 0;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #f10c36;
+      font-size: 1.1rem;
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      margin-bottom: 0.8rem;
+    }
+
+    .buy-button {
+      margin-top: 0.8rem;
+      background: #b0eae4;
+      color: #100f0f;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .popup {
+      display: none;
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #f9f9f9;
+      padding: 2rem;
+      border-radius: 10px;
+      z-index: 999;
+      box-shadow: 0 0 10px rgba(255,255,255,0.2);
+      text-align: center;
+    }
+
+    .popup a {
+      display: inline-block;
+      margin: 0.5rem;
+      text-decoration: none;
+      color: #fff;
+      background: #4caf50;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+
+    .popup button {
+      margin-top: 1rem;
+      padding: 0.4rem 1rem;
+      background: #888;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>🛒 Pesticide Treatment Shop - SmartAgriDoctor</header>
+  <div class="container">
+    <h1>🧪 Buy Crop Disease Treatments</h1>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Search by product or disease...">
+    </div>
+
+    <div class="card-grid" id="productGrid">
+      <!-- Product cards generated below -->
+    </div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="buyPopup">
+    <h3>Contact to Buy</h3>
+    <a href="https://wa.me/916363485061" target="_blank">💬 WhatsApp</a>
+    <a href="tel:+916363485061">📞 Call Now</a><br>
+    <button onclick="closePopup()">Close</button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ duration: 1000, once: true });
+
+    const data = [
+      {
+        name: "Katyayani Striker",
+        kannada: "ಪ್ಸೆಯುಡೋಮೊನಾಸ್",
+        disease: "Bacterial wilt, leaf spot",
+        use: "Bio-fungicide",
+        price: "₹541",
+        img: "https://via.placeholder.com/250x180?text=Striker"
+      },
+      {
+        name: "Nema Cure (Bio)",
+        kannada: "ಪೆಸಿಲೋಮೈಸಿಸ್ ಲಿಲಾಸಿನಸ್",
+        disease: "Nematodes",
+        use: "Bio-fungicide",
+        price: "₹532",
+        img: "https://via.placeholder.com/250x180?text=Nema+Cure"
+      },
+      {
+        name: "BAXIL (Bio)",
+        kannada: "ಬ್ಯಾಸಿಲಸ್ ಸಬ್‌ಟಿಲಿಸ್",
+        disease: "Leaf spot",
+        use: "Bio-fungicide",
+        price: "₹532",
+        img: "https://via.placeholder.com/250x180?text=BAXIL"
+      },
+      {
+        name: "Bio NPK Consortia",
+        kannada: "ಜೈವಿಕ ಫಲವರ್ಧಕ",
+        disease: "Soil immunity support",
+        use: "Liquid biofertilizer",
+        price: "₹559",
+        img: "https://via.placeholder.com/250x180?text=NPK+Consortia"
+      },
+      {
+        name: "Pest‑O‑Care",
+        kannada: "ಜೈವಿಕ ಕೀಟನಾಶಕ",
+        disease: "Sucking pests",
+        use: "Bio Insecticide",
+        price: "₹499",
+        img: "https://via.placeholder.com/250x180?text=Pest-O-Care"
+      },
+      {
+        name: "Fungi Care",
+        kannada: "ಫಂಗಿಸೈಡ್",
+        disease: "Fungal control",
+        use: "Chemical Fungicide",
+        price: "₹499",
+        img: "https://via.placeholder.com/250x180?text=Fungi+Care"
+      },
+      {
+        name: "Ridomet",
+        kannada: "ಮೆಟಲಾಕ್ಸೈಲ್",
+        disease: "Downy mildew",
+        use: "Fungicide",
+        price: "₹320",
+        img: "https://via.placeholder.com/250x180?text=Ridomet"
+      },
+      {
+        name: "Pyramid",
+        kannada: "ಅಸೆಟಮಿಪ್ರಿಡ್",
+        disease: "Aphids, whitefly",
+        use: "Insecticide",
+        price: "₹250",
+        img: "https://via.placeholder.com/250x180?text=Pyramid"
+      },
+      {
+        name: "Fipronil SC",
+        kannada: "ಫಿಪ್ರೊನಿಲ್",
+        disease: "Thrips, sap-feeders",
+        use: "Insecticide",
+        price: "₹3119 (1L)",
+        img: "https://via.placeholder.com/250x180?text=Fipronil"
+      },
+      {
+        name: "Katsayana Azozole",
+        kannada: "ಅಝಾಕ್ಸಿಸ್ಟ್ರೋಬಿನ್ + ಡಿಫೆನೋಕೊನಾಜೋಲ್",
+        disease: "Fungal leaf spots",
+        use: "Fungicide",
+        price: "₹310 (100ml)",
+        img: "https://via.placeholder.com/250x180?text=Azozole"
+      }
+      // Add all other 14 entries similarly...
+    ];
+
+    const productGrid = document.getElementById("productGrid");
+
+    data.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.setAttribute("data-aos", "fade-up");
+      card.setAttribute("data-aos-delay", index * 100);
+
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <h3>${item.name} (${item.kannada})</h3>
+        <p><strong>Disease:</strong> ${item.disease}</p>
+        <p><strong>Use:</strong> ${item.use}</p>
+        <p class="price">${item.price}</p>
+        <button class="buy-button" onclick="openPopup()">Buy Now</button>
+      `;
+
+      productGrid.appendChild(card);
+    });
+
+    function openPopup() {
+      document.getElementById("buyPopup").style.display = "block";
+    }
+
+    function closePopup() {
+      document.getElementById("buyPopup").style.display = "none";
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function () {
+      const val = this.value.toLowerCase();
+      const cards = document.querySelectorAll(".card");
+      cards.forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(val) ? "block" : "none";
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - SmartAgriDoctor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+      color: #222222;
+    }
+
+    header {
+      background: #2e7d32;
+      color: #ffffff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #1b5e20;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: #f1f8e9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 0.5rem;
+      color: #2e7d32;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .settings, .logout {
+      margin-top: 2rem;
+    }
+
+    .logout a {
+      color: red;
+      font-weight: bold;
+    }
+
+    .buttons-dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin: 2rem auto;
+      max-width: 800px;
+    }
+
+    .dashboard-btn {
+      display: inline-block;
+      width: 250px;
+      padding: 1rem;
+      text-align: center;
+      background-color: #388e3c;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: background 0.3s;
+    }
+
+    .dashboard-btn:hover {
+      background-color: #66bb6a;
+    }
+
+    .dashboard-btn small {
+      display: block;
+      font-weight: normal;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      color: #e8f5e9;
+    }
+
+    .logout-btn {
+      background-color: #c62828;
+    }
+
+    .logout-btn:hover {
+      background-color: #ef5350;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h2 id="welcome">Welcome, {{ name }}!</h2>
+    
+  </div>
+  <div style="flex-grow: 1; text-align: center;">
+    <h1 style="color: white; margin: 0;">SmartAgriDoctor</h1>
+  </div>
+  <div style="width: 150px;"></div>
+</header>
+
+<div class="container">
+  <h1 id="dash-title">Dashboard</h1>
+  <div class="card">
+    <h3 id="history-title">🧾 Disease Detection History</h3>
+    {% if history %}
+      <ul>
+        {% for item in history %}
+          <li style="margin-bottom: 10px;">
+            <strong>{{ item.detected_on.strftime('%Y-%m-%d %H:%M') }}</strong> – 
+            {{ item.predicted_class }}<br>
+            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="Detected image" style="width: 100px; margin-top: 5px;">
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p id="no-history">No disease detection history available.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="buttons-dashboard">
+  <a href="/detect" class="dashboard-btn">🩺 Disease Detection<br><small>Upload crop images to detect diseases</small></a>
+  <a href="/pesticide" class="dashboard-btn">🧪 Pesticide Store<br><small>Explore treatments and fertilizers</small></a>
+  <a href="/market" class="dashboard-btn">📈 Market Prices<br><small>Check today’s crop prices in your area</small></a>
+  <a href="/weather" class="dashboard-btn">⛅ Weather Report<br><small>Get accurate local farming forecasts</small></a>
+  <a href="/advisory" class="dashboard-btn">📋 Crop Advisory<br><small>Get regional advice for crops</small></a>
+  <a href="/store_locator" class="dashboard-btn">📍 Store Locator<br><small>Find pesticide stores nearby</small></a>
+  <a href="/weather" class="dashboard-btn">🌤️ Weather Snapshot<br><small>29°C | 10% Rain | Wind: 8 km/h</small></a>
+  <a href="/market" class="dashboard-btn">🌾 Today's Market Prices<br><small>Rice: ₹2400/qtl | Maize: ₹1900/qtl</small></a>
+</div>
+
+<div class="cards">
+  <div class="card settings">
+    <h3 id="settings-title">Account Settings</h3>
+    <p><strong>Name:</strong> {{ name }}</p>
+    <p><strong>Phone:</strong> {{ phone }}</p>
+    <a href="/forgot-password" id="change-pass">Change Password</a>
+  </div>
+</div>
+
+<div class="buttons-dashboard">
+  <a href="/logout" class="dashboard-btn logout-btn">🚪 Logout<br><small>End your session</small></a>
+</div>
+
+</body>
+</html>

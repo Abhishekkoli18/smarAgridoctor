@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🌾 Crop Advisory - SmartAgriDoctor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8fff6;
+      color: #333;
+    }
+
+    header {
+      background-color: #ffffff;
+      color: #120101;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+
+    .filters select {
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .table-section {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 1rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: #e1f5e6;
+    }
+
+    tr:hover {
+      background-color: #f0fff3;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: #ffffff;
+      color: #fff;
+      margin-top: 2rem;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 Crop Advisory for Karnataka</h1>
+    <p>Select your <strong>District</strong> and <strong>Season</strong> to get crop suggestions<br><span style="font-size: 0.9em;">ಜಿಲ್ಲೆ ಮತ್ತು ಋತು ಆಯ್ಕೆಮಾಡಿ</span></p>
+  </header>
+
+  <div class="filters">
+    <select id="districtFilter" onchange="filterCrops()">
+      <option value="all">All Districts / ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು</option>
+    </select>
+
+    <select id="seasonFilter" onchange="filterCrops()">
+      <option value="all">All Seasons / ಎಲ್ಲಾ ಋತುಗಳು</option>
+      <option value="kharif">Kharif (ಖರೀಫ್)</option>
+      <option value="rabi">Rabi (ರಬಿ)</option>
+    </select>
+  </div>
+
+  <section class="table-section" id="cropTableContainer"></section>
+
+  
+  <script>
+    const cropData = [
+      { district: "Bagalkot", kharif: "Jowar, maize, bajra, groundnut, sunflower, cotton", rabi: "Bengal gram, wheat, sunflower", kn: "ಬಾಗಲಕೋಟೆ" },
+      { district: "Ballari", kharif: "Paddy, groundnut, cotton, bajra, red gram", rabi: "Bengal gram, sunflower", kn: "ಬಳ್ಳಾರಿ" },
+      { district: "Belagavi", kharif: "Paddy, maize, groundnut, cotton, jowar", rabi: "Wheat, gram, rabi jowar", kn: "ಬೆಳಗಾವಿ" },
+      { district: "Bengaluru Rural", kharif: "Ragi, maize, red gram, field beans", rabi: "Horse gram, vegetables", kn: "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ" },
+      { district: "Bengaluru Urban", kharif: "Ragi, vegetables, maize, red gram", rabi: "Horse gram, cowpea", kn: "ಬೆಂಗಳೂರು ನಗರ" },
+      { district: "Bidar", kharif: "Red gram, green gram, soyabean, cotton, bajra", rabi: "Gram, wheat", kn: "ಬಿದರ್" },
+      { district: "Chamarajanagar", kharif: "Paddy, maize, cotton, ragi", rabi: "Horse gram, sunflower", kn: "ಚಾಮರಾಜನಗರ" },
+      { district: "Chikballapur", kharif: "Ragi, maize, red gram, field beans", rabi: "Horse gram, cowpea", kn: "ಚಿಕ್ಕಬಳ್ಳಾಪುರ" },
+      { district: "Chikkamagaluru", kharif: "Paddy, maize, red gram, coffee, arecanut", rabi: "Veg, pulses (limited)", kn: "ಚಿಕ್ಕಮಗಳೂರು" },
+      { district: "Chitradurga", kharif: "Bajra, maize, cotton, sunflower, ragi", rabi: "Wheat, rabi jowar, horse gram", kn: "ಚಿತ್ರದುರ್ಗ" },
+      { district: "Dakshina Kannada", kharif: "Paddy, coconut, arecanut, banana, pepper", rabi: "Vegetables (small-scale), pulses", kn: "ದಕ್ಷಿಣ ಕನ್ನಡ" },
+      { district: "Davanagere", kharif: "Maize, cotton, paddy, sunflower, jowar", rabi: "Wheat, sunflower, rabi jowar", kn: "ದಾವಣಗೆರೆ" },
+      { district: "Dharwad", kharif: "Cotton, paddy, red gram, groundnut", rabi: "Rabi jowar, Bengal gram", kn: "ಧಾರವಾಡ" },
+      { district: "Gadag", kharif: "Bajra, groundnut, maize, cotton", rabi: "Wheat, gram, sunflower", kn: "ಗದಗ" },
+      { district: "Hassan", kharif: "Paddy, maize, pulses, coffee", rabi: "Potato, ragi, vegetables", kn: "ಹಾಸನ್" },
+      { district: "Haveri", kharif: "Cotton, jowar, green gram, groundnut", rabi: "Bengal gram, sunflower", kn: "ಹಾವೇರಿ" },
+      { district: "Kalaburagi", kharif: "Red gram, bajra, green gram, soyabean, cotton", rabi: "Wheat, Bengal gram", kn: "ಕಲಬುರಗಿ" },
+      { district: "Kodagu", kharif: "Paddy, coffee, cardamom, black pepper", rabi: "Perennial plantation crops", kn: "ಕೊಡಗು" },
+      { district: "Kolar", kharif: "Tomato, beans, marigold, maize, ragi", rabi: "Vegetables, cowpea, horse gram", kn: "ಕೋಲಾರ್" },
+      { district: "Koppal", kharif: "Bajra, cotton, maize, sunflower", rabi: "Rabi jowar, Bengal gram", kn: "ಕೊಪ್ಪಳ" },
+      { district: "Mandya", kharif: "Paddy, maize, sugarcane", rabi: "Vegetables, gram, sunflower", kn: "ಮಂಡ್ಯ" },
+      { district: "Mysuru", kharif: "Maize, cotton, paddy, ragi, sugarcane", rabi: "Wheat, gram, sunflower", kn: "ಮೈಸೂರು" },
+      { district: "Raichur", kharif: "Paddy, red gram, sunflower, cotton", rabi: "Bengal gram, groundnut", kn: "ರಾಯಚೂರು" },
+      { district: "Ramanagara", kharif: "Ragi, maize, pulses, vegetables", rabi: "Horse gram, cowpea", kn: "ರಾಮನಗರ" },
+      { district: "Shivamogga", kharif: "Paddy, maize, arecanut, banana, pepper", rabi: "Ragi, vegetables", kn: "ಶಿವಮೊಗ್ಗ" },
+      { district: "Tumakuru", kharif: "Ragi, maize, field beans, red gram", rabi: "Horse gram, cowpea", kn: "ತುಮಕೂರು" },
+      { district: "Udupi", kharif: "Paddy, coconut, arecanut, pepper", rabi: "Limited rabi crops (veg)", kn: "ಉಡುಪಿ" },
+      { district: "Uttara Kannada", kharif: "Paddy, coconut, arecanut, spices", rabi: "Banana, minor pulses, vegetables", kn: "ಉತ್ತರ ಕನ್ನಡ" },
+      { district: "Vijayapura", kharif: "Bajra, red gram, sunflower, groundnut, cotton", rabi: "Gram, wheat, sunflower", kn: "ವಿಜಯಪುರ" },
+      { district: "Yadgir", kharif: "Red gram, green gram, bajra, sunflower, cotton", rabi: "Gram, rabi jowar", kn: "ಯಾದಗಿರಿ" }
+    ];
+
+    const districtSelect = document.getElementById('districtFilter');
+    const seasonSelect = document.getElementById('seasonFilter');
+    const container = document.getElementById('cropTableContainer');
+
+    // Populate district dropdown
+    cropData.forEach(entry => {
+      const opt = document.createElement('option');
+      opt.value = entry.district;
+      opt.textContent = `${entry.district} / ${entry.kn}`;
+      districtSelect.appendChild(opt);
+    });
+
+    function filterCrops() {
+      const districtVal = districtSelect.value;
+      const seasonVal = seasonSelect.value;
+
+      let filtered = cropData.filter(row =>
+        (districtVal === 'all' || row.district === districtVal)
+      );
+
+      let html = '<table><thead><tr><th>District / ಜಿಲ್ಲೆ</th>';
+      if (seasonVal === 'kharif') {
+        html += '<th>Kharif (ಖರೀಫ್)</th>';
+      } else if (seasonVal === 'rabi') {
+        html += '<th>Rabi (ರಬಿ)</th>';
+      } else {
+        html += '<th>Kharif (ಖರೀಫ್)</th><th>Rabi (ರಬಿ)</th>';
+      }
+      html += '</tr></thead><tbody>';
+
+      filtered.forEach(entry => {
+        html += `<tr><td>${entry.district} <br><span style="font-size:0.85em;">${entry.kn}</span></td>`;
+        if (seasonVal === 'kharif') {
+          html += `<td>${entry.kharif}</td>`;
+        } else if (seasonVal === 'rabi') {
+          html += `<td>${entry.rabi}</td>`;
+        } else {
+          html += `<td>${entry.kharif}</td><td>${entry.rabi}</td>`;
+        }
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    window.onload = filterCrops;
+  </script>
+</body>
+</html>
